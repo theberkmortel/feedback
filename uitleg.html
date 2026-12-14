@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feedback Friend · Hoe het werkt</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+@font-face{font-family:Manrope;font-weight:400;src:url(fonts/manrope-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Manrope;font-weight:600;src:url(fonts/manrope-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Manrope;font-weight:700;src:url(fonts/manrope-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Manrope;font-weight:800;src:url(fonts/manrope-latin-800-normal.woff2) format("woff2")}
+:root{--navy:#001c3d;--or:#e84e10;--ink:#0e1726;--mute:#566176;--card:#f3f5f9;--line:#d9dee7;--ok:#16794a}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.6 Manrope,system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.wrap{max-width:820px;margin:0 auto;padding:0 32px}
+header{background:var(--navy);color:#fff;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;right:-60px;bottom:-90px;width:220px;height:220px;border-radius:50%;background:var(--or)}
+header .wrap{position:relative;z-index:1;padding-top:30px;padding-bottom:34px;padding-right:200px}
+.kick{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#c3cfe2;margin-bottom:10px}
+h1{font-size:40px;line-height:1.1;font-weight:800;letter-spacing:-.02em;margin:0 0 12px}
+header p{color:#d5deec;font-size:17px;margin:0 0 18px;max-width:36ch}
+.badge{display:inline-flex;gap:8px;align-items:center;background:#ffffff1a;border:1px solid #ffffff40;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600}
+.badge i{width:9px;height:9px;border-radius:50%;background:#4fd08f}
+main{padding:10px 0 30px}
+section{padding-top:26px}
+h2{font-size:24px;font-weight:800;line-height:1.2;margin:0 0 12px;display:flex;align-items:center;gap:12px}
+h2 .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--or);color:#fff;font-size:16px;display:inline-flex;align-items:center;justify-content:center}
+h3{font-size:16px;font-weight:800;margin:18px 0 6px}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 12px;padding-left:22px}li{margin:5px 0}
+.lead{font-size:16px;color:var(--mute)}
+.card{background:var(--card);border-radius:16px;padding:16px 20px;margin:12px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid2 .card{margin:0}
+.card b.t{display:block;font-size:16px;margin-bottom:4px}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 6px;position:relative}
+.flow div{background:var(--card);border-radius:14px;padding:12px 12px 14px;font-size:13.5px;line-height:1.45;position:relative}
+.flow div b{display:block;font-size:14.5px;margin-bottom:2px}
+.flow div::before{content:attr(data-n);display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-weight:800;font-size:12px;align-items:center;justify-content:center;margin-bottom:6px}
+.device{border:2px solid var(--navy);border-radius:18px;padding:12px 14px 8px;margin-top:14px}
+.device .lab{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--navy)}
+.cap{font-size:13px;color:var(--mute);margin-top:6px}
+table{width:100%;border-collapse:collapse;margin:10px 0 14px;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mute);font-weight:700}
+td:first-child{font-weight:700;width:24%}
+.yes{color:var(--ok);font-weight:800}.no{color:var(--or);font-weight:800}
+.note{border-left:4px solid var(--or);background:#fff4ee;border-radius:0 12px 12px 0;padding:12px 16px;margin:12px 0}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:var(--card);border-radius:6px;padding:1px 6px}
+footer{border-top:1px solid var(--line);padding:16px 0 40px;font-size:12.5px;color:var(--mute)}
+.pb{break-before:page}
+@media(max-width:640px){.grid2,.flow{grid-template-columns:1fr}header .wrap{padding-right:120px}h1{font-size:32px}}
+@media print{@page{size:A4;margin:14mm 0 14mm 0}@page:first{margin-top:0}.wrap{padding:0 18mm}.card,.flow,.device,tr,.note,li{break-inside:avoid}h2{break-after:avoid}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="kick">HPIM · Pilotversie 1.1 · december 2026</div>
+  <h1>Feedback Friend</h1>
+  <p>Hoe de app werkt, wat er met de gegevens gebeurt en hoe je hem installeert. Voor gebruikers.</p>
+  <span class="badge"><i></i>Alles blijft op je eigen toestel</span>
+</div></header>
+
+<main class="wrap">
+
+<section>
+  <h2><span class="n">1</span>Wat is Feedback Friend?</h2>
+  <p>Feedback Friend helpt coaches, assessoren en studenten om feedback te geven volgens een vast, onderbouwd script. Je kiest een taal (Nederlands of Engels), of je wilt <b>inspreken</b> of <b>typen</b>, en het soort feedback: coachsessie, peerfeedback, job assessment of pitch/presentatie.</p>
+  <p>De app deelt je feedback in langs de onderdelen van het script en geeft per onderdeel tips: noem een concreet voorbeeld, maak het compliment specifiek, beschrijf het effect, geef één uitvoerbare volgende stap. De tips zijn gebaseerd op de kwaliteitsindicatoren voor narratieve feedback van Chakroun et al. (2022, 2023) en op Hattie &amp; Timperley (2007). Ze zijn voorlopig en worden afgestemd op het HPIM-feedbackpamflet.</p>
+  <p>Het resultaat kopieer je, of je bewaart het als PDF of tekstbestand. Daarna plak je het in het systeem waar de feedback hoort.</p>
+  <p class="lead">De app werkt op laptop en telefoon, in Chrome, Edge en Safari. Er is geen account nodig en geen app store.</p>
+</section>
+
+<section>
+  <h2><span class="n">2</span>Hoe het werkt</h2>
+  <div class="grid2">
+    <div class="card"><b class="t">Gesproken feedback (5 stappen)</b>Taal en vorm kiezen · soort feedback · inspreken met de microfoon of een opname kiezen · tekst nakijken per onderdeel met tips · eindtekst kopiëren of bewaren.</div>
+    <div class="card"><b class="t">Tekst feedback (4 stappen)</b>Taal en vorm kiezen · soort feedback · direct typen per onderdeel van het script (of een hele tekst plakken en laten indelen) · eindtekst kopiëren of bewaren.</div>
+  </div>
+  <div class="device">
+    <div class="lab">Op jouw laptop of telefoon, in de browser</div>
+    <div class="flow">
+      <div data-n="1"><b>Inspreken</b>De browser neemt op via de microfoon. De opname staat alleen in het werkgeheugen.</div>
+      <div data-n="2"><b>Uitschrijven</b>Een spraakmodel (Whisper) zet spraak om naar tekst, op het toestel zelf.</div>
+      <div data-n="3"><b>Indelen en tips</b>Vaste regels delen zinnen in en controleren elk onderdeel.</div>
+      <div data-n="4"><b>Jij beslist</b>Je past de tekst aan en kopieert of bewaart hem zelf.</div>
+    </div>
+  </div>
+  <p class="cap">Het internet is alleen nodig om de app-bestanden één keer op te halen. Er gaat geen spraak of tekst terug.</p>
+
+  <h3>Waar zit de AI?</h3>
+  <ul>
+    <li><b>Spraak naar tekst:</b> Whisper (base) van OpenAI, een open model dat met de app wordt meegeleverd. Het draait volledig in de browser. Er wordt niets naar OpenAI of een andere dienst gestuurd.</li>
+    <li><b>Indelen en tips:</b> geen AI. Dat zijn vaste, controleerbare regels: signaalwoorden per onderdeel (“ik zag”, “volgende keer”) en checks per criterium.</li>
+    <li><b>Herschrijven:</b> gebeurt niet. De tekst blijft de eigen woorden van de gebruiker. De gebruiker blijft dus auteur en verantwoordelijk voor de feedback.</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">3</span>Wat er met de gegevens gebeurt</h2>
+  <p>Het uitgangspunt: feedback over studenten verlaat het toestel niet. De app heeft geen server, geen database, geen accounts, geen cookies en geen analytics.</p>
+  <table>
+    <tr><th>Gegeven</th><th>Waar het blijft</th><th>Hoe lang</th></tr>
+    <tr><td>Spraakopname</td><td>Alleen in het werkgeheugen van de browser, voor het uitschrijven.</td><td>Weg zodra het uitschrijven klaar is. Nooit opgeslagen.</td></tr>
+    <tr><td>Transcriptie en feedbacktekst</td><td>Alleen in het geopende venster.</td><td>Weg bij “Wis alles”, bij sluiten of herladen. Niet in de browseropslag bewaard.</td></tr>
+    <tr><td>Geëxporteerde tekst of PDF</td><td>Waar de gebruiker hem zelf neerzet (klembord, Downloads).</td><td>Verantwoordelijkheid van de gebruiker.</td></tr>
+    <tr><td>App-bestanden en spraakmodel</td><td>Browseropslag van het toestel, zodat de app daarna offline werkt.</td><td>Tot de gebruiker de app of de sitegegevens verwijdert. Bevat geen persoonsgegevens.</td></tr>
+  </table>
+  <table>
+    <tr><th>Wie ziet wat?</th><th></th><th>Toelichting</th></tr>
+    <tr><td>Claude / Anthropic</td><td class="yes">Niets</td><td>Claude heeft de app gebouwd, maar de app maakt geen verbinding met Claude.</td></tr>
+    <tr><td>OpenAI</td><td class="yes">Niets</td><td>Alleen het open spraakmodel wordt gebruikt, lokaal.</td></tr>
+    <tr><td>De host (bijv. GitHub Pages)</td><td class="no">Bezoekgegevens</td><td>Zoals bij elke website: IP-adres en tijdstip van het ophalen van de app-bestanden. Geen feedback, spraak of tekst.</td></tr>
+    <tr><td>Apple, Google, Microsoft</td><td class="yes">Niets via de app</td><td>Let op: dicteren met het toetsenbord van je telefoon of laptop loopt via hun diensten. Gebruik daarvoor de opnameknop van de app.</td></tr>
+  </table>
+  <div class="note"><b>Tips voor gebruikers.</b> Laat namen van studenten weg tijdens het inspreken en typen. Voeg ze pas toe in het systeem waar de feedback hoort. Wis de tekst na gebruik met “Wis alles en begin opnieuw”, zeker op een gedeelde computer.</div>
+  <p>Je kunt het zelf nagaan: open de ontwikkelaarstools van de browser (F12, tabblad Netwerk). Na het laden van de app verschijnen bij inspreken en uitschrijven geen verzoeken naar buiten.</p>
+</section>
+
+<section>
+  <h2><span class="n">4</span>Installeren</h2>
+  <p>Je krijgt een link, bijvoorbeeld <code>naam.github.io/feedback-friend</code>. Open die en installeer de app. Dat kost een minuut.</p>
+  <div class="grid2">
+    <div class="card"><b class="t">Laptop · Chrome of Edge</b>Klik op de startpagina op <b>Installeer als app op dit apparaat</b>, of op het installatie-icoon rechts in de adresbalk. De app krijgt een eigen venster en icoon.</div>
+    <div class="card"><b class="t">Mac · Safari</b>Menu <b>Archief → Voeg toe aan Dock</b> (macOS 14 of nieuwer). Of gebruik Chrome zoals hiernaast.</div>
+    <div class="card"><b class="t">iPhone · Safari</b>Tik op de deelknop en kies <b>Zet op beginscherm</b>.</div>
+    <div class="card"><b class="t">Android · Chrome</b>Tik op het menu (⋮) en kies <b>App installeren</b>.</div>
+  </div>
+  <h3>De eerste keer inspreken</h3>
+  <ul>
+    <li>De browser vraagt toestemming voor de microfoon. Kies Toestaan.</li>
+    <li>Het spraakmodel (ongeveer 100 MB) wordt één keer geladen. Doe dat bij voorkeur via wifi. Daarna werkt de app ook zonder internet.</li>
+    <li>Uitschrijven duurt ongeveer even lang als de opname. Op een laptop gaat het meestal sneller dan op een telefoon.</li>
+    <li>Kijk de transcriptie altijd na. Het model verhaspelt soms woorden, vooral namen en vaktermen.</li>
+  </ul>
+</section>
+
+<footer>Feedback Friend · pilotversie 1.1 · HPIM, Maastricht University. Spraakmodel: Whisper base (OpenAI, MIT-licentie), via transformers.js (Apache 2.0). PDF-export: jsPDF (MIT). Lettertype: Manrope (OFL). Gebaseerd op Chakroun et al. (2022, 2023) en Hattie &amp; Timperley (2007).</footer>
+</main>
+</body>
+</html>

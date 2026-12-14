@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feedback Friend</title>
+<meta name="claude:search" content="A phone-first feedback helper that walks you through steps: pick Dutch or English, pick a feedback type, then choose or record a voice note that is transcribed in the browser and sorted into an evidence-based feedback script, with tips under each part. The last screen copies, shares or saves the feedback as text or PDF. Works like a structured dictation wizard.">
+<meta name="theme-color" content="#001c3d">
+<meta name="description" content="Feedback Friend: geef feedback volgens een bewezen script. Alles blijft op je eigen toestel.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Feedback Friend">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+@font-face{font-family:Manrope;font-weight:400;font-display:swap;src:url(fonts/manrope-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Manrope;font-weight:600;font-display:swap;src:url(fonts/manrope-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Manrope;font-weight:700;font-display:swap;src:url(fonts/manrope-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Manrope;font-weight:800;font-display:swap;src:url(fonts/manrope-latin-800-normal.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1322);--ink:light-dark(#0e1726,#e9eef6);--mute:light-dark(#566176,#9aa7bb);--navy:#001c3d;--or:#e84e10;--card:light-dark(#f3f5f9,#131e31);--line:light-dark(#d9dee7,#26344c);--ok:light-dark(#16794a,#4fd08f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.15;margin:0}
+h2{font-size:26px;font-weight:800;margin-bottom:10px}
+p{margin:0 0 14px}
+button,textarea,input{font:inherit;color:inherit}
+button{min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--bg);padding:0 18px;font-weight:700;cursor:pointer}
+button:focus-visible,textarea:focus-visible,label:focus-within{outline:3px solid var(--or);outline-offset:2px}
+button.main{background:var(--or);border-color:var(--or);color:#fff}
+@media (hover:hover){button:not(:disabled):hover{border-color:var(--or)}button.main:not(:disabled):hover{filter:brightness(1.08)}}
+button:disabled{opacity:.45;cursor:default}
+.wrap{max-width:680px;margin:0 auto;padding:0 20px}
+.hide{display:none!important}
+.small{font-size:14px;color:var(--mute)}
+.lead{font-size:17px;color:var(--mute);margin-bottom:22px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--navy);color:#fff;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;right:-70px;bottom:-70px;width:170px;height:170px;border-radius:50%;background:var(--or)}
+header .wrap{position:relative;z-index:1;padding-top:18px;padding-bottom:26px;padding-right:120px}
+.nav{display:flex;align-items:center;gap:12px;min-height:44px;margin-bottom:14px}
+.back{min-height:44px;min-width:44px;padding:0 12px;border-color:#ffffff55;background:transparent;color:#fff;font-size:20px;line-height:1}
+.nav b{font-size:14px;font-weight:600;color:#c3cfe2}
+header h1{font-size:clamp(32px,8vw,46px);font-weight:800;letter-spacing:-.02em;margin-bottom:12px}
+header p{color:#d5deec;font-size:16px;margin:0 0 16px;max-width:30ch}
+.badge{display:inline-flex;gap:8px;align-items:center;background:#ffffff1a;border:1px solid #ffffff40;border-radius:99px;padding:6px 12px;font-size:14px;font-weight:600}
+.badge i{width:9px;height:9px;border-radius:50%;background:#4fd08f}
+.dots{display:flex;gap:6px;margin-top:18px}
+.dots i{height:6px;flex:1;max-width:48px;border-radius:9px;background:#ffffff33}
+.dots i.on{background:#fff}
+.flags{margin-left:auto;display:flex;gap:8px}
+.flag{min-height:44px;min-width:56px;padding:6px;border-radius:12px;border:2px solid transparent;background:transparent;display:flex;align-items:center;justify-content:center}
+.flag svg{width:40px;height:27px;border-radius:4px;display:block;box-shadow:0 0 0 1px #ffffff40}
+.flag[aria-pressed=true]{border-color:#fff;background:#ffffff1a}
+.flag[aria-pressed=false]{opacity:.55}
+header.home .wrap{padding-bottom:34px}
+header.home h1{margin:10px 0 0}
+.modes{display:grid;gap:14px}
+.modes button{min-height:110px;font-size:21px;display:flex;align-items:center;gap:16px;padding:16px 22px;text-align:left}
+.modes svg{width:34px;height:34px;flex:none;color:var(--or)}
+</style>
+<header>
+  <div class="wrap">
+    <div class="nav"><button class="back hide" id="back" aria-label="Terug">←</button><b id="stepl">HPIM</b>
+      <div class="flags" id="flags">
+        <button class="flag" data-lang="nl" aria-label="Nederlands" aria-pressed="true"><svg viewBox="0 0 9 6" aria-hidden="true"><rect width="9" height="6" fill="#21468B"/><rect width="9" height="4" fill="#fff"/><rect width="9" height="2" fill="#AE1C28"/></svg></button>
+        <button class="flag" data-lang="en" aria-label="English" aria-pressed="false"><svg viewBox="0 0 60 30" aria-hidden="true"><clipPath id="uks"><path d="M0,0v30h60v-30z"/></clipPath><clipPath id="ukt"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><g clip-path="url(#uks)"><path d="M0,0v30h60v-30z" fill="#012169"/><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0L60,30M60,0L0,30" clip-path="url(#ukt)" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></g></svg></button>
+      </div></div>
+    <h1>Feedback Friend</h1>
+    <span class="badge" id="badge"><i></i><span id="local">Alles blijft op dit toestel</span></span>
+    <div class="dots" id="dots"></div>
+  </div>
+</header>
+
+<style>
+main section{padding:30px 0 40px}
+.choices{display:grid;gap:12px}
+.choices button{min-height:76px;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:12px 18px;font-size:18px}
+.choices button span{font-size:14px;font-weight:600;color:var(--mute)}
+.choices button[aria-pressed=true]{border:2px solid var(--or);background:var(--card)}
+.script{background:var(--card);border-radius:16px;padding:18px 20px;margin-bottom:22px}
+.script ol{margin:10px 0 0;padding-left:22px}.script li{margin:10px 0}.script li b{display:block}
+.acts{display:grid;gap:12px}
+.recbtn{min-height:64px;font-size:18px;display:flex;align-items:center;justify-content:center;gap:10px}
+.recbtn .dot{width:14px;height:14px;border-radius:50%;background:#fff}
+.recbtn.on .dot{animation:p 1s infinite}@keyframes p{50%{opacity:.2}}
+label.file{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:14px;font-weight:700;cursor:pointer;padding:0 14px;text-align:center;background:var(--or);color:#fff;font-size:17px}
+label.file input{position:absolute;opacity:0;width:1px;height:1px}
+.note{font-size:14px;color:var(--mute);margin:4px 0 0}
+.status{background:var(--card);border-radius:14px;padding:14px 16px;font-size:15px;margin-top:18px}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;width:0;background:var(--or);transition:width .2s}
+</style>
+<main class="wrap">
+
+<section id="p1">
+  <div class="modes">
+    <button data-mode="voice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span data-t="mvoice">Gesproken feedback</span></button>
+    <button data-mode="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg><span data-t="mtext">Tekst feedback</span></button>
+  </div>
+  <button class="install hide" id="install" data-t="install">Installeer als app op dit apparaat</button>
+</section>
+
+<section id="p2" class="hide">
+  <h2 data-t="h2">Welke feedback geef je?</h2>
+  <p class="lead" data-t="l2">Elk type heeft een eigen script, gebaseerd op onderzoek naar goede feedback.</p>
+  <div class="choices" id="types"></div>
+</section>
+
+<section id="p3" class="hide">
+  <h2 data-t="h3">Spreek je feedback in</h2>
+  <p class="lead" id="l3"></p>
+  <div class="p3grid">
+  <div class="script"><div class="small" data-t="say">Spreek in deze volgorde in:</div><ol id="steps"></ol></div>
+  <div class="acts">
+    <button class="main recbtn" id="rec"><span class="dot"></span><span id="rect" data-t="rec">Start opname</span></button>
+    <label class="file" id="filel"><input type="file" id="file" accept="audio/*,.m4a,.mp3,.wav,.ogg,.webm,.aac"><span data-t="pick">Kies een opname</span></label>
+    <p class="note" id="recnote"></p>
+  </div>
+  </div>
+  <div class="status hide" id="status"><span id="stt"></span><div class="bar"><i id="bar"></i></div></div>
+  <button class="main hide" id="tonext" style="width:100%;margin-top:14px" data-t="tonext">Verder naar je tekst →</button>
+</section>
+
+<style>
+.sec{margin-bottom:26px}
+.sec label{display:block;font-weight:800;font-size:18px;margin-bottom:2px}
+.sec .small{display:block;margin-bottom:8px}
+textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg);font-size:16px;line-height:1.55;resize:vertical}
+.tips{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.tips li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;font-size:14px;line-height:1.45}
+.tips li::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--or);margin:5px 0 0 4px}
+.tips li.ok{color:var(--ok);font-weight:700}.tips li.ok::before{background:var(--ok)}
+details{background:var(--card);border-radius:14px;padding:12px 16px;margin-bottom:26px}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+details p{margin:10px 0 0}
+.final{white-space:pre-wrap;background:var(--card);border-radius:16px;padding:18px 20px;margin-bottom:22px;font-size:16px;line-height:1.6}
+.out{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.out .main{grid-column:1/-1}
+@media(max-width:420px){.out{grid-template-columns:1fr}}
+.install{margin-top:22px;width:100%;background:transparent;border-style:dashed}
+label.file.drag{outline:3px dashed var(--navy);outline-offset:3px}
+kbd{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:6px;padding:1px 6px;background:var(--card)}
+.kbhint{display:none}
+@media (min-width:900px){
+  .wrap{max-width:960px;padding:0 32px}
+  header .wrap{padding-top:22px;padding-bottom:30px;padding-right:200px}
+  header::after{width:240px;height:240px;right:-80px;bottom:-110px}
+  header.home .wrap{padding-right:32px}
+  main section{padding:40px 0 48px}
+  h2{font-size:30px}
+  .modes{grid-template-columns:1fr 1fr;gap:20px}
+  .modes button{min-height:200px;flex-direction:column;justify-content:center;text-align:center;font-size:24px}
+  .modes svg{width:48px;height:48px}
+  .choices{grid-template-columns:1fr 1fr;gap:16px}
+  .choices button{min-height:96px}
+  .p3grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px;align-items:start}
+  .p3grid .script{margin:0}
+  #secs{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}
+  textarea{min-height:130px}
+  .out{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .out .main{grid-column:auto}
+  .kbhint{display:block;margin-top:10px}
+  #tofinal,#tonext{max-width:420px}
+}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;z-index:9}
+</style>
+
+<section id="p4" class="hide">
+  <h2 id="h4">Je feedback volgens het script</h2>
+  <p class="lead" id="l4">Zinnen zijn automatisch ingedeeld. Pas aan of vul aan; onder elk onderdeel staat wat er nog mist.</p>
+  <details id="pasted" class="hide"><summary data-t="paste">Al een hele tekst? Plak en laat indelen</summary><textarea id="pastea" style="margin-top:10px" aria-label="Tekst"></textarea><button id="pasteb" style="width:100%;margin-top:10px" data-t="pasteb">Indelen in het script</button></details>
+  <details id="rawd"><summary data-t="raw">Ruwe transcriptie</summary><p id="raw" class="small"></p></details>
+  <div id="secs"></div>
+  <button class="main" id="tofinal" style="width:100%" data-t="tofinal">Verder naar je eindtekst →</button>
+  <p class="small kbhint" data-t="kb">Tip: Ctrl + Enter gaat ook verder.</p>
+</section>
+
+<section id="p5" class="hide">
+  <h2 data-t="h5">Je feedback is klaar</h2>
+  <p class="lead" id="l5"></p>
+  <div class="final" id="final"></div>
+  <div class="out">
+    <button class="main" id="copy" data-t="copy">Kopieer tekst</button>
+    <button id="share" class="hide" data-t="share">Delen</button>
+    <button id="dpdf" data-t="pdf">PDF</button>
+    <button id="dtxt" data-t="txt">Tekstbestand</button>
+  </div>
+  <p class="note" style="margin-top:14px" data-t="names">Tip: laat namen weg, of voeg ze pas toe in het systeem waar de feedback hoort.</p>
+  <button id="clear" style="margin-top:18px;width:100%" data-t="clear">Wis alles en begin opnieuw</button>
+</section>
+
+<p class="small" style="padding:10px 0 34px" id="foot"></p>
+</main>
+
+<div class="toast hide" id="toast" role="status"></div>
+
+<script src="lib/jspdf.js" defer></script>
+<script>
+{
+const T = {
+nl:{tag:"Spreek je feedback in. Krijg hem terug volgens een bewezen script, met tips.",local:"Alles blijft op dit toestel",back:"Terug",step:"Stap {n} van {m}",
+h2:"Welke feedback geef je?",l2:"Elk type heeft een eigen script, gebaseerd op onderzoek naar goede feedback.",
+h3:"Spreek je feedback in",l3:"Script voor {t}. Volg deze onderdelen als je inspreekt, dan wordt je tekst beter ingedeeld.",say:"Spreek in deze volgorde in:",
+rec:"Start opname",stop:"Stop en verwerk",pick:"Kies een opname",type:"Typ of plak tekst",
+recnote:"Opnemen kan in dit venster niet. Neem op met de recorder-app van je telefoon en kies het bestand hier. Op een iPhone: bewaar je spraakmemo eerst in Bestanden.",recnote2:"Je opname wordt op dit toestel uitgeschreven en daarna niet bewaard.",
+tonext:"Verder naar je tekst →",h4:"Je feedback volgens het script",l4:"Zinnen zijn automatisch ingedeeld. Pas aan of vul aan; onder elk onderdeel staat wat er nog mist.",raw:"Ruwe transcriptie",tofinal:"Verder naar je eindtekst →",
+h5:"Je feedback is klaar",l5ok:"Alle tips zijn verwerkt. Kopieer, deel of bewaar je feedback.",l5open:"Nog {n} tip(s) open. Ga terug om aan te passen, of neem je feedback zo mee.",
+copy:"Kopieer tekst",share:"Delen",pdf:"PDF",txt:"Tekstbestand",names:"Tip: laat namen weg, of voeg ze pas toe in het systeem waar de feedback hoort.",clear:"Wis alles en begin opnieuw",
+foot:"Spraak wordt in deze browser omgezet naar tekst met een open model (Whisper). Er wordt niets verstuurd of bewaard. De eerste keer laadt het model (circa 100 MB) eenmalig. Pilotversie 1.1 · criteria zijn voorlopig en worden afgestemd op het HPIM-feedbackpamflet. Gebaseerd op Chakroun et al. (2022, 2023) en Hattie & Timperley (2007).",
+loading:"Spraakmodel laden",decoding:"Audio voorbereiden…",transcribing:"Bezig met uitschrijven… dit duurt ongeveer even lang als je opname.",done:"Klaar.",err:"Er ging iets mis: ",nomic:"Opnemen lukt hier niet. Kies een opname of typ je tekst.",
+copied:"Gekopieerd",saved:"Opgeslagen",nosave:"Opslaan kan hier niet, gebruik Kopieer tekst.",recording:"Opname loopt",feedback:"Feedback",made:"Gemaakt met Feedback Friend · verwerkt op dit toestel",ph:"Spreek of typ hier…",okt:"In orde",optional:"Optioneel",
+mvoice:"Gesproken feedback",mtext:"Tekst feedback",h4t:"Schrijf je feedback",l4t:"Vul elk onderdeel van het script in. Onder elk onderdeel zie je wat er nog mist.",pht:"Typ hier…",install:"Installeer als app op dit apparaat",kb:"Tip: Ctrl + Enter (Mac: ⌘ + Enter) gaat ook verder.",paste:"Al een hele tekst? Plak en laat indelen",pasteb:"Indelen in het script"},
+en:{tag:"Speak your feedback. Get it back in an evidence-based script, with tips.",local:"Everything stays on this device",back:"Back",step:"Step {n} of {m}",
+h2:"What feedback are you giving?",l2:"Each type has its own script, based on research into good feedback.",
+h3:"Record your feedback",l3:"Script for {t}. Follow these parts as you speak, so your text is sorted better.",say:"Speak in this order:",
+rec:"Start recording",stop:"Stop and process",pick:"Choose a recording",type:"Type or paste text",
+recnote:"Recording isn't possible in this window. Record with your phone's recorder app and choose the file here. On iPhone: save your voice memo to Files first.",recnote2:"Your recording is transcribed on this device and not kept afterwards.",
+tonext:"Continue to your text →",h4:"Your feedback in the script",l4:"Sentences were sorted automatically. Edit or add; under each part you'll see what's still missing.",raw:"Raw transcript",tofinal:"Continue to your final text →",
+h5:"Your feedback is ready",l5ok:"All tips are addressed. Copy, share or save your feedback.",l5open:"{n} tip(s) still open. Go back to edit, or take your feedback as it is.",
+copy:"Copy text",share:"Share",pdf:"PDF",txt:"Text file",names:"Tip: leave names out, or add them only in the system where the feedback belongs.",clear:"Clear everything and start again",
+foot:"Speech is turned into text in this browser with an open model (Whisper). Nothing is sent or stored. The first time, the model (about 100 MB) loads once. Pilot version 1.1 · criteria are provisional and will be aligned with the HPIM feedback leaflet. Based on Chakroun et al. (2022, 2023) and Hattie & Timperley (2007).",
+loading:"Loading speech model",decoding:"Preparing audio…",transcribing:"Transcribing… this takes about as long as your recording.",done:"Done.",err:"Something went wrong: ",nomic:"Recording doesn't work here. Choose a recording or type your text.",
+copied:"Copied",saved:"Saved",nosave:"Saving isn't possible here, use Copy text.",recording:"Recording",feedback:"Feedback",made:"Made with Feedback Friend · processed on this device",ph:"Speak or type here…",okt:"Looks good",optional:"Optional",
+mvoice:"Spoken feedback",mtext:"Written feedback",h4t:"Write your feedback",l4t:"Fill in each part of the script. Under each part you'll see what's still missing.",pht:"Type here…",install:"Install as an app on this device",kb:"Tip: Ctrl + Enter (Mac: ⌘ + Enter) also continues.",paste:"Already have a full text? Paste it and sort it",pasteb:"Sort into the script"}
+};
+
+const CUE = {
+nl:{goal:["doel","leerdoel","verwacht","criteri","competentie","rubric","niveau","de bedoeling","de opdracht","standaard","norm"],
+obs:["ik zag","ik hoorde","ik merkte","ik heb gezien","ik zie","toen je","tijdens","op slide","op dia","in het gesprek","bijvoorbeeld"],
+str:["goed","sterk","mooi","fijn","knap","duidelijk","overtuigend","werkte","compliment","prettig","helder","tevreden","indruk"],
+imp:["beter","sterker","verbeter","ontwikkel","miste","mist ","minder","lastig","onduidelijk","te snel","te lang","te veel","te weinig","jammer","aandachtspunt"],
+fwd:["volgende keer","probeer","ik raad","advies","adviseer","zou je","kun je","kan je","stap","oefen","voortaan","in de toekomst","zou ik","suggestie","tip"],
+q:["?","hoe kijk","wat denk","wat vind","hoe zie"],
+jud:["score","cijfer","beoordeling","voldoende","onvoldoende","oordeel","niveau behaald","op basis van","daarom","beoordeel"]},
+en:{goal:["goal","learning objective","expected","criteri","competenc","rubric","level","the aim","the task","standard"],
+obs:["i noticed","i saw","i heard","i observed","when you","during","on slide","in the meeting","for example","for instance"],
+str:["good","strong","great","nice","clear","convincing","worked","compliment","well done","impressive","liked","excellent"],
+imp:["better","stronger","improve","develop","missed","missing","less","difficult","unclear","too fast","too long","too much","too little","pity","point of attention"],
+fwd:["next time","try","i suggest","i recommend","advice","advise","you could","could you","step","practi","from now on","in the future","consider","tip"],
+q:["?","how do you","what do you think","how would you"],
+jud:["score","grade","mark","assessment","sufficient","insufficient","pass","fail","judgement","based on","therefore","rated"]}
+};
+
+const S = {
+coach:{nl:{n:"Coachsessie",w:"Coach aan student",s:[["goal","Doel en standaard","Waar werkte de student aan, wat was het verwachte niveau?"],["obs","Wat ik zag","Concreet gedrag of werk, met een voorbeeld."],["str","Wat goed ging","Wat werkte, en waarom."],["imp","Ontwikkelpunt","Wat kan sterker, vergeleken met de standaard."],["fwd","Volgende stap","Eén concrete actie of aanbeveling."],["q","Vraag aan de student","Een reflectievraag om het gesprek te openen (optioneel)."]]},
+en:{n:"Coaching session",w:"Coach to student",s:[["goal","Goal and standard","What was the student working on, what level was expected?"],["obs","What I observed","Concrete behaviour or work, with an example."],["str","What went well","What worked, and why."],["imp","Area to develop","What could be stronger, compared to the standard."],["fwd","Next step","One concrete action or recommendation."],["q","Question for the student","A reflective question to open the conversation (optional)."]]}},
+peer:{nl:{n:"Peerfeedback",w:"Student aan student",s:[["obs","Wat ik zag","Beschrijf concreet wat je zag of las."],["str","Wat werkte","Wat werkte goed, en waarom."],["imp","Wat kan sterker","Wat kan beter, en wat is het effect nu."],["fwd","Tip voor volgende keer","Eén concrete suggestie."],["q","Mijn vraag aan jou","Waar ben je zelf benieuwd naar? (optioneel)"]]},
+en:{n:"Peer feedback",w:"Student to student",s:[["obs","What I saw","Describe concretely what you saw or read."],["str","What worked","What worked well, and why."],["imp","What could be stronger","What could improve, and what is the effect now."],["fwd","Tip for next time","One concrete suggestion."],["q","My question to you","What are you curious about? (optional)"]]}},
+job:{nl:{n:"Job assessment",w:"Beoordeling op criteria",s:[["goal","Criterium of competentie","Welk criterium beoordeel je, wat is het verwachte niveau?"],["obs","Waargenomen gedrag","Het bewijs: wat zag of hoorde je precies?"],["jud","Oordeel en onderbouwing","Je oordeel, en waarom op basis van het bewijs."],["str","Sterkte","Wat liet de kandidaat al goed zien."],["imp","Ontwikkelpunt","Wat ontbreekt nog ten opzichte van het niveau."],["fwd","Advies","Concrete aanbeveling voor verdere ontwikkeling."]]},
+en:{n:"Job assessment",w:"Assessment against criteria",s:[["goal","Criterion or competency","Which criterion are you assessing, what level is expected?"],["obs","Observed behaviour","The evidence: what exactly did you see or hear?"],["jud","Judgement and rationale","Your judgement, and why, based on the evidence."],["str","Strength","What the candidate already showed well."],["imp","Area to develop","What is still missing compared to the level."],["fwd","Advice","Concrete recommendation for further development."]]}},
+pitch:{nl:{n:"Pitch of presentatie",w:"Na een pitch of presentatie",s:[["goal","Kernboodschap en doel","Was de boodschap en het doel helder voor het publiek?"],["obs","Inhoud en opbouw","Wat viel op aan structuur, argumenten en bewijs? Noem een moment."],["str","Sterkste moment","Wat werkte het best, en waarom."],["imp","Presentatie","Stem, houding, slides, tijd: wat kan sterker."],["fwd","Eén ding voor volgende keer","De belangrijkste concrete verbetering."]]},
+en:{n:"Pitch or presentation",w:"After a pitch or presentation",s:[["goal","Key message and goal","Were the message and goal clear to the audience?"],["obs","Content and structure","What stood out in structure, arguments and evidence? Name a moment."],["str","Strongest moment","What worked best, and why."],["imp","Delivery","Voice, posture, slides, time: what could be stronger."],["fwd","One thing for next time","The single most important concrete improvement."]]}}
+};
+
+// Tips per section (evidence: Chakroun et al. quality indicators; Hattie & Timperley).
+const TIP = {
+nl:{empty:"Vul dit onderdeel nog in.",short:"Licht dit iets verder toe, zodat de ontvanger er zonder jou mee verder kan.",std:"Noem het leerdoel, criterium of verwachte niveau.",ex:"Maak het concreet met een moment of voorbeeld: ‘toen je…’, ‘op slide 4…’.",why:"Maak het compliment specifiek: wat precies, en waarom werkte het?",imp:"Beschrijf ook het effect: wat gebeurt er nu, en wat is het verschil met de standaard?",act:"Maak het uitvoerbaar: ‘Probeer volgende keer…’, ‘Oefen…’.",jus:"Onderbouw je oordeel: ‘…omdat…’, gekoppeld aan het bewijs.",nj:"Beschrijf gedrag, niet de persoon. Vermijd ‘je bent…’, ‘altijd’ en ‘nooit’.",long:"Splits lange zinnen; korte zinnen lezen helderder.",fill:"Haal stopwoorden weg (eh, zeg maar).",q:"Optioneel: een open vraag nodigt uit tot gesprek."},
+en:{empty:"Fill in this part.",short:"Explain a bit more, so the receiver can act on it without you.",std:"Name the learning goal, criterion or expected level.",ex:"Make it concrete with a moment or example: ‘when you…’, ‘on slide 4…’.",why:"Make the praise specific: what exactly, and why did it work?",imp:"Describe the effect too: what happens now, and how does it differ from the standard?",act:"Make it actionable: ‘Next time, try…’, ‘Practise…’.",jus:"Justify your judgement: ‘…because…’, linked to the evidence.",nj:"Describe behaviour, not the person. Avoid ‘you are…’, ‘always’ and ‘never’.",long:"Split long sentences; short ones read more clearly.",fill:"Remove filler words (uh, you know).",q:"Optional: an open question invites dialogue."}
+};
+
+const W = {
+nl:{ex:["bijvoorbeeld","toen je","toen ","slide","dia ","tijdens","zoals","letterlijk","minuut","moment"],why:["omdat","want","doordat","waardoor","daardoor","zodat"],vague:["goed gedaan","prima","leuk","fijn","goed","top","mooi"],nj:[" je bent "," jij bent "," lui"," dom"," slecht"," waardeloos"," onprofessioneel"," altijd"," nooit"," typisch"],act:["probeer","volgende keer","zou je","kun je","kan je","raad","advies","adviseer","oefen","voortaan","stap"],std:["doel","leerdoel","verwacht","criteri","competentie","rubric","niveau","standaard","norm","opdracht"],eff:["waardoor","daardoor","effect","gevolg","zodat","omdat","publiek","verwacht","niveau"],fill:/\b(eh+m*|uh+m*|ehm|euh|zeg maar|dus ja|weet je)\b[,.]?\s*/gi},
+en:{ex:["for example","for instance","when you","slide","during","such as","minute","moment","at the start","at the end"],why:["because","since","so that","which made","as a result","therefore"],vague:["good job","well done","nice","good","great","fine","cool"],nj:[" you are "," you're "," lazy"," stupid"," bad "," terrible"," unprofessional"," always"," never"," typical"],act:["try","next time","you could","could you","suggest","recommend","advise","practi","from now on","consider","step"],std:["goal","objective","expected","criteri","competenc","rubric","level","standard","task"],eff:["so that","effect","as a result","which means","because","audience","expected","level"],fill:/\b(u+h+m*|u+m+|er+m*|you know|kind of|sort of|i mean)\b[,.]?\s*/gi}
+};
+
+const $ = (id) => document.getElementById(id);
+let lang = "nl", type = "coach", step = 1, worker = null, hasText = false, mode = "voice";
+const flow = () => mode === "text" ? [1, 2, 4, 5] : [1, 2, 3, 4, 5];
+const inArtifact = typeof window.claude === "object";
+const canRec = !inArtifact && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+const canShare = !inArtifact && !!navigator.share;
+const t = (k) => T[lang][k];
+
+// ---------- navigation ----------
+function go(n){
+  step = n;
+  for (let i = 1; i <= 5; i++) $("p" + i).classList.toggle("hide", i !== n);
+  const f = flow(), idx = f.indexOf(n);
+  $("back").classList.toggle("hide", n === 1);
+  $("flags").classList.toggle("hide", n !== 1);
+  $("badge").classList.toggle("hide", n === 1);
+  $("dots").classList.toggle("hide", n === 1);
+  document.querySelector("header").classList.toggle("home", n === 1);
+  $("stepl").textContent = n === 1 ? "HPIM" : t("step").replace("{n}", idx + 1).replace("{m}", f.length);
+  $("dots").innerHTML = f.map((_, i) => `<i class="${i <= idx ? "on" : ""}"></i>`).join("");
+  $("foot").classList.toggle("hide", n !== 3);
+  $("pasted").classList.toggle("hide", mode !== "text");
+  $("rawd").classList.toggle("hide", mode === "text" || !$("raw").textContent);
+  $("h4").textContent = mode === "text" ? t("h4t") : t("h4");
+  $("l4").textContent = mode === "text" ? t("l4t") : t("l4");
+  if (n === 4) runChecks();
+  if (n === 5) showFinal();
+  window.scrollTo(0, 0);
+}
+$("back").onclick = () => { const f = flow(), i = f.indexOf(step); if (i > 0) go(f[i - 1]); };
+
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-t]").forEach(el => { el.textContent = t(el.dataset.t); });
+  $("local").textContent = t("local"); $("foot").textContent = t("foot");
+  $("back").setAttribute("aria-label", t("back"));
+  $("recnote").textContent = canRec ? t("recnote2") : t("recnote");
+  document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+  renderTypes();
+}
+document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => {
+  if (lang === b.dataset.lang) return;
+  const old = hasText ? values() : null; lang = b.dataset.lang; applyLang();
+  if (old) renderSecs(resort(old));
+});
+document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { mode = b.dataset.mode; go(2); });
+function renderTypes(){
+  $("types").innerHTML = Object.keys(S).map(k => `<button data-k="${k}" aria-pressed="${k===type}">${S[k][lang].n}<span>${S[k][lang].w}</span></button>`).join("");
+}
+$("types").onclick = (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  const old = hasText ? values() : null; type = b.dataset.k; renderTypes();
+  $("steps").innerHTML = S[type][lang].s.map(x => `<li><b>${x[1]}</b><span class="small">${x[2]}</span></li>`).join("");
+  $("l3").textContent = t("l3").replace("{t}", S[type][lang].n.toLowerCase());
+  if (old) renderSecs(resort(old));
+  if (mode === "text") { if (!hasText) { hasText = true; renderSecs({}); } go(4); }
+  else go(3);
+};
+
+// ---------- text helpers ----------
+function clean(s){ return s.replace(W[lang].fill, "").replace(/\b(\w+)( \1\b)+/gi, "$1").replace(/\s+([,.!?])/g, "$1").replace(/\s{2,}/g, " ").trim(); }
+function sentences(s){ return (s.match(/[^.!?]+[.!?]*/g) || []).map(x => x.trim()).filter(Boolean); }
+function has(s, list){ const l = " " + s.toLowerCase() + " "; return list.some(w => l.includes(w)); }
+function words(s){ return (s.trim().match(/\S+/g) || []).length; }
+
+function sortText(text){
+  const secs = S[type][lang].s, cue = CUE[lang], out = {};
+  secs.forEach(x => out[x[0]] = []);
+  const fallback = secs.find(x => x[0] === "obs") ? "obs" : secs[0][0];
+  let last = null;
+  sentences(text).forEach(sen => {
+    let best = null, bs = 0;
+    const l = " " + sen.toLowerCase() + " ";
+    secs.forEach(([tag]) => {
+      let sc = (cue[tag] || []).reduce((a, w) => a + (l.includes(w) ? (w.length > 6 ? 2 : 1) : 0), 0);
+      if (tag === "q" && !sen.includes("?")) sc = 0;
+      if (sc > bs) { bs = sc; best = tag; }
+    });
+    const tag = best || last || fallback; last = tag; out[tag].push(sen);
+  });
+  const v = {}; secs.forEach(([tag]) => v[tag] = out[tag].join(" ")); return v;
+}
+function values(){ const v = {}; document.querySelectorAll("#secs textarea").forEach(a => v[a.dataset.tag] = a.value); return v; }
+function resort(old){
+  const secs = S[type][lang].s, v = {}, extra = [];
+  Object.keys(old).forEach(k => { if (secs.some(x => x[0] === k)) v[k] = old[k]; else if (old[k]) extra.push(old[k]); });
+  if (extra.length) { const fb = secs.find(x => x[0] === "obs") ? "obs" : secs[0][0]; v[fb] = [v[fb], ...extra].filter(Boolean).join(" "); }
+  return v;
+}
+function renderSecs(v){
+  $("secs").innerHTML = S[type][lang].s.map(([tag, h, p]) => `<div class="sec"><label for="s-${tag}">${h}</label><span class="small">${p}</span><textarea id="s-${tag}" data-tag="${tag}" placeholder="${t(mode === "text" ? "pht" : "ph")}"></textarea><ul class="tips" id="t-${tag}"></ul></div>`).join("");
+  document.querySelectorAll("#secs textarea").forEach(a => { a.value = v[a.dataset.tag] || ""; a.oninput = runChecks; });
+  runChecks();
+}
+
+// ---------- tips per section ----------
+function tipsFor(tag, x){
+  const w = W[lang], tp = TIP[lang], out = [], n = words(x);
+  if (tag === "q") return n ? [] : [tp.q];
+  if (!n) return [tp.empty];
+  if (n < 6) out.push(tp.short);
+  if (tag === "goal" && !has(x, w.std) && n < 12) out.push(tp.std);
+  if (tag === "obs" && !has(x, w.ex) && !/\d/.test(x)) out.push(tp.ex);
+  if (tag === "str" && has(x, w.vague) && !has(x, w.why)) out.push(tp.why);
+  if (tag === "imp" && !has(x, w.eff)) out.push(tp.imp);
+  if (tag === "fwd" && !has(x, w.act)) out.push(tp.act);
+  if (tag === "jud" && !has(x, w.why)) out.push(tp.jus);
+  if (has(x, w.nj)) out.push(tp.nj);
+  if (sentences(x).some(s => words(s) > 30)) out.push(tp.long);
+  if (new RegExp(w.fill.source, "i").test(x)) out.push(tp.fill);
+  return out;
+}
+let openTips = 0;
+function runChecks(){
+  openTips = 0;
+  const v = values();
+  S[type][lang].s.forEach(([tag]) => {
+    const el = $("t-" + tag); if (!el) return;
+    const list = tipsFor(tag, v[tag] || "");
+    if (tag !== "q") openTips += list.length;
+    el.innerHTML = list.length ? list.map(x => `<li>${x}</li>`).join("") : (tag === "q" && !(v[tag] || "").trim() ? "" : `<li class="ok">${t("okt")}</li>`);
+  });
+}
+
+// ---------- final & export ----------
+function compose(){
+  const v = values(), sc = S[type][lang];
+  const d = new Date(), ds = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  let s = t("feedback") + " · " + sc.n + " · " + ds + "\n\n";
+  sc.s.forEach(([tag, h]) => { const x = (v[tag] || "").trim(); if (x) s += h + "\n" + x + "\n\n"; });
+  return s.trim() + "\n";
+}
+function showFinal(){
+  runChecks();
+  $("final").textContent = compose();
+  $("l5").textContent = openTips ? t("l5open").replace("{n}", openTips) : t("l5ok");
+}
+function toast(msg){ const el = $("toast"); el.textContent = msg; el.classList.remove("hide"); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.add("hide"), 2200); }
+$("copy").onclick = async () => {
+  const s = compose();
+  try { await navigator.clipboard.writeText(s); toast(t("copied")); }
+  catch (e) { const a = document.createElement("textarea"); a.value = s; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); toast(t("copied")); } catch (_) {} a.remove(); }
+};
+if (canShare) $("share").classList.remove("hide");
+$("share").onclick = async () => { try { await navigator.share({ title: t("feedback"), text: compose() }); } catch (e) {} };
+let dl = null;
+if (inArtifact) window.claude.use("downloads").then(x => { dl = x; if (!x) { $("dtxt").classList.add("hide"); $("dpdf").classList.add("hide"); } }).catch(() => {});
+async function saveFile(name, data){
+  if (inArtifact) {
+    if (!dl) { toast(t("nosave")); return; }
+    try { await dl.save({ filename: name, data }); toast(t("saved")); } catch (e) { if (e && e.code !== "declined") toast(t("nosave")); }
+    return;
+  }
+  const blob = data instanceof Blob ? data : new Blob([data], { type: "text/plain" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+const fname = (ext) => { const d = new Date(); return "feedback-" + type + "-" + d.getFullYear() + String(d.getMonth()+1).padStart(2,"0") + String(d.getDate()).padStart(2,"0") + "." + ext; };
+$("dtxt").onclick = () => saveFile(fname("txt"), compose());
+$("dpdf").onclick = () => {
+  if (!window.jspdf) { toast(t("nosave")); return; }
+  const doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4" });
+  const v = values(), sc = S[type][lang], L = 20, Wd = 170;
+  let y = 30;
+  const fix = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-");
+  doc.setFillColor(0, 28, 61); doc.rect(0, 0, 210, 12, "F"); doc.setFillColor(232, 78, 16); doc.rect(0, 12, 60, 2, "F");
+  doc.setFont("helvetica", "bold"); doc.setFontSize(18); doc.text(fix(t("feedback") + ": " + sc.n), L, y); y += 8;
+  doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(90); doc.text(new Date().toLocaleDateString(lang === "nl" ? "nl-NL" : "en-GB"), L, y); y += 12; doc.setTextColor(0);
+  sc.s.forEach(([tag, h]) => {
+    const x = (v[tag] || "").trim(); if (!x) return;
+    const lines = doc.splitTextToSize(fix(x), Wd);
+    if (y + 8 + lines.length * 5.6 > 280) { doc.addPage(); y = 20; }
+    doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.text(fix(h), L, y); y += 6;
+    doc.setFont("helvetica", "normal"); doc.setFontSize(11); doc.text(lines, L, y); y += lines.length * 5.6 + 7;
+  });
+  doc.setFontSize(8); doc.setTextColor(120); doc.text(fix(t("made")), L, 290);
+  saveFile(fname("pdf"), doc.output("blob"));
+};
+$("clear").onclick = () => {
+  hasText = false; $("raw").textContent = ""; $("pastea").value = ""; $("secs").innerHTML = ""; $("file").value = "";
+  $("status").classList.add("hide"); $("tonext").classList.add("hide"); go(1);
+};
+$("tonext").onclick = () => go(4);
+$("tofinal").onclick = () => go(5);
+
+// ---------- transcription ----------
+function status(msg, pct){
+  $("status").classList.remove("hide"); $("stt").textContent = msg;
+  $("bar").style.width = (pct == null ? 0 : Math.max(0, Math.min(100, pct))) + "%";
+  $("bar").parentElement.classList.toggle("hide", pct == null);
+}
+const TOTAL = 23200850 + 53707539 + 21596019, got = {};
+function getWorker(){
+  if (worker) return worker;
+  worker = new Worker("worker.js", { type: "module" });
+  worker.onmessage = (e) => {
+    const m = e.data;
+    if (m.type === "load") {
+      got[m.file] = m.loaded; const a = Object.values(got).reduce((x, y) => x + y, 0);
+      status(t("loading") + " · " + Math.round(a / 1048576) + " / " + Math.round(TOTAL / 1048576) + " MB", a / TOTAL * 100);
+    } else if (m.type === "status") {
+      if (m.status === "transcribing") status(t("transcribing"));
+      if (m.status === "loading" && !Object.keys(got).length) status(t("loading") + "…");
+    } else if (m.type === "result") { busy(false); status(t("done")); showText(m.text); }
+    else if (m.type === "error") { busy(false); status(t("err") + m.message); }
+  };
+  worker.onerror = (e) => { busy(false); status(t("err") + (e.message || "worker")); };
+  return worker;
+}
+function busy(b){ $("rec").disabled = b; $("back").disabled = b; $("filel").style.pointerEvents = b ? "none" : ""; $("filel").style.opacity = b ? .45 : 1; }
+async function toPCM(blob){
+  const buf = await blob.arrayBuffer();
+  const AC = window.AudioContext || window.webkitAudioContext; const ctx = new AC();
+  const audio = await new Promise((res, rej) => { const p = ctx.decodeAudioData(buf, res, rej); if (p && p.then) p.then(res, rej); });
+  try { ctx.close(); } catch (e) {}
+  const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  const off = new OAC(1, Math.ceil(audio.duration * 16000), 16000); const src = off.createBufferSource(); src.buffer = audio; src.connect(off.destination); src.start();
+  const r = await off.startRendering(); return r.getChannelData(0).slice();
+}
+async function transcribe(blob){
+  busy(true); $("tonext").classList.add("hide"); status(t("decoding"));
+  try { const pcm = await toPCM(blob); getWorker().postMessage({ type: "transcribe", audio: pcm, lang }, [pcm.buffer]); }
+  catch (e) { busy(false); status(t("err") + (e && e.message || e)); }
+}
+function showText(text){
+  hasText = true; $("raw").textContent = text;
+  renderSecs(sortText(clean(text))); $("tonext").classList.remove("hide"); go(4);
+}
+$("file").onchange = () => { const f = $("file").files[0]; if (f) transcribe(f); };
+$("pasteb").onclick = () => {
+  const x = clean($("pastea").value); if (!x) return;
+  const cur = values(), add = sortText(x);
+  Object.keys(add).forEach(k => { if (add[k]) cur[k] = [cur[k], add[k]].filter(Boolean).join(" "); });
+  renderSecs(cur); $("pastea").value = ""; $("pasted").open = false;
+};
+
+let rec = null, chunks = [], stream = null;
+$("rec").onclick = async () => {
+  if (rec && rec.state === "recording") { rec.stop(); return; }
+  if (!canRec) { status(t("nomic")); return; }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    chunks = []; rec = new MediaRecorder(stream);
+    rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+    rec.onstop = () => {
+      stream.getTracks().forEach(x => x.stop()); $("rec").classList.remove("on"); $("rect").textContent = t("rec");
+      const blob = new Blob(chunks, { type: rec.mimeType || "audio/webm" }); chunks = []; transcribe(blob);
+    };
+    rec.start(); $("rec").classList.add("on"); $("rect").textContent = t("stop"); status(t("recording"));
+    getWorker().postMessage({ type: "load" });
+  } catch (e) { status(t("nomic")); }
+};
+if (!canRec) $("rec").classList.add("hide");
+
+// ---------- laptop: drag & drop, keyboard ----------
+const fl = $("filel");
+fl.addEventListener("dragover", (e) => { e.preventDefault(); fl.classList.add("drag"); });
+fl.addEventListener("dragleave", () => fl.classList.remove("drag"));
+fl.addEventListener("drop", (e) => { e.preventDefault(); fl.classList.remove("drag"); const f = e.dataTransfer.files[0]; if (f) transcribe(f); });
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+    if (step === 4) { e.preventDefault(); go(5); }
+    else if (step === 3 && !$("tonext").classList.contains("hide")) { e.preventDefault(); go(4); }
+  }
+});
+
+// ---------- install as app (offline after first visit) ----------
+let installEv = null;
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEv = e; $("install").classList.remove("hide"); });
+window.addEventListener("appinstalled", () => $("install").classList.add("hide"));
+$("install").onclick = async () => { if (!installEv) return; installEv.prompt(); try { await installEv.userChoice; } catch (e) {} installEv = null; $("install").classList.add("hide"); };
+if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("sw.js").catch(() => {});
+
+applyLang(); go(1);
+}
+</script>
+</body>
+</html>

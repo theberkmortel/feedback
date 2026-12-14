@@ -1,0 +1,33 @@
+Feedback Friend · pilotversie 1.1
+=================================
+
+Deze map is de complete app. Er is geen server of database nodig.
+Uitleg voor gebruikers: uitleg.html / HANDLEIDING-gebruiker.pdf (deel die met je pilotgroep).
+Volledige uitleg incl. online zetten en pilot: beheerder.html / HANDLEIDING-beheerder.pdf.
+
+Online zetten met GitHub Pages (eenmalig, ±15 minuten op een computer)
+1. Maak een gratis account op github.com.
+2. Maak een nieuwe repository, bijv. "feedback-friend", en kies Public.
+3. Kies "uploading an existing file". Upload in twee rondes:
+   a. Selecteer alles in deze map BEHALVE de map "models" en sleep het naar het
+      uploadvak. Wacht tot alles geladen is, klik Commit changes.
+   b. Klik op Add file -> Upload files, sleep de map "models" zelf erin, Commit changes.
+4. Settings -> Pages -> Branch: main, map: / (root) -> Save.
+5. Na een paar minuten: https://jouwnaam.github.io/feedback-friend
+
+Gebruikers openen die link en kiezen "Installeer als app" (laptop, Chrome/Edge),
+"Voeg toe aan Dock" (Mac, Safari) of "Zet op beginscherm" (iPhone/Android).
+
+Let op: de app werkt niet door index.html dubbel te klikken. Hij moet via
+https (of localhost) geopend worden, anders werken microfoon en spraakmodel niet.
+
+Lokaal testen op je eigen computer (optioneel, met Python):
+   python3 -m http.server 8000   (in deze map) en open http://localhost:8000
+
+Inhoud
+- index.html, worker.js, sw.js, manifest.webmanifest : de app
+- lib/, ort/          : transformers.js 3.7.0 en ONNX Runtime (rekenen in de browser)
+- models/whisper-base : open spraakmodel Whisper base (q8); grote bestanden in delen <10 MB
+- fonts/, icons/      : lettertype Manrope en app-iconen
+- uitleg.html, HANDLEIDING-gebruiker.pdf  : uitleg voor gebruikers
+- beheerder.html, HANDLEIDING-beheerder.pdf : uitleg voor de beheerder (online zetten, pilot)
